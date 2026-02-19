@@ -1,10 +1,13 @@
 import Box from "@mui/material/Box";
 import CircularProgress from "@mui/material/CircularProgress";
 import Grid from "@mui/material/Grid";
+import InputAdornment from "@mui/material/InputAdornment";
+import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import CasinoIcon from "@mui/icons-material/Casino";
+import SearchIcon from "@mui/icons-material/Search";
 import SentimentDissatisfiedIcon from "@mui/icons-material/SentimentDissatisfied";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { fetchLotteries, type Lottery } from "../api/lottery";
 import LotteryCard from "./LotteryCard";
 
@@ -23,6 +26,18 @@ const LotteryList = ({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [internalTrigger, setInternalTrigger] = useState(0);
+  const [filter, setFilter] = useState("");
+
+  const filteredLotteries = useMemo(() => {
+    const q = filter.trim().toLowerCase();
+    if (!q) return lotteries;
+    return lotteries.filter(
+      (l) =>
+        l.name.toLowerCase().includes(q) ||
+        (l.prize && l.prize.toLowerCase().includes(q)) ||
+        (l.id && l.id.toLowerCase().includes(q))
+    );
+  }, [lotteries, filter]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -54,13 +69,31 @@ const LotteryList = ({
           alignItems: "center",
           justifyContent: "center",
           gap: 1,
-          mb: 3,
+          mb: 2,
         }}
       >
         <Typography variant="h4" component="h1">
           Lotteries
         </Typography>
         <CasinoIcon sx={{ fontSize: 32 }} />
+      </Box>
+
+      <Box sx={{ display: "flex", justifyContent: "center", mb: 3 }}>
+        <TextField
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+          variant="outlined"
+          size="small"
+          sx={{ maxWidth: 360, width: "100%" }}
+        InputProps={{
+          endAdornment: (
+            <InputAdornment position="end">
+              <SearchIcon color="action" />
+            </InputAdornment>
+          ),
+        }}
+        inputProps={{ "aria-label": "Filter lotteries by name, prize, or ID" }}
+        />
       </Box>
 
       {loading && (
@@ -75,9 +108,9 @@ const LotteryList = ({
         </Typography>
       )}
 
-      {!loading && !error && lotteries.length > 0 && (
+      {!loading && !error && lotteries.length > 0 && filteredLotteries.length > 0 && (
         <Grid container spacing={2} justifyContent="center">
-          {lotteries.map((lottery) => (
+          {filteredLotteries.map((lottery) => (
             <Grid size={{ xs: 12, sm: 4 }} key={lottery.id}>
               <LotteryCard
                 lottery={lottery}
@@ -111,6 +144,22 @@ const LotteryList = ({
             sx={{ fontSize: 64, color: "text.secondary" }}
           />
           <Typography variant="h6">There are no lotteries currently</Typography>
+        </Box>
+      )}
+
+      {!loading && !error && lotteries.length > 0 && filteredLotteries.length === 0 && (
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            py: 8,
+          }}
+        >
+          <Typography variant="h6">
+            No search results for &apos;{filter.trim() || " "}&apos;
+          </Typography>
         </Box>
       )}
     </Box>
