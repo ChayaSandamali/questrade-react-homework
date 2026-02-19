@@ -50,7 +50,7 @@ const AddLotteryModal = ({
       onClose={onClose}
       slotProps={{
         backdrop: {
-          sx: { bgcolor: "rgba(0,0,0,0.5)" },
+          sx: { bgcolor: "#000000A6" },
         },
       }}
     >
