@@ -1,0 +1,10 @@
+.lottery-container {
+  position: relative;
+  min-height: 100vh;
+}
+
+.lottery-container .add-lottery-button {
+  position: absolute;
+  bottom: 24px;
+  right: 24px;
+}
