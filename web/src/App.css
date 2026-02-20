@@ -1,0 +1,28 @@
+.lottery-container {
+  position: relative;
+  min-height: 100vh;
+}
+
+.lottery-fab-group {
+  position: absolute;
+  bottom: 24px;
+  right: 24px;
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  align-items: center;
+}
+
+.lottery-fab-group .register-button {
+  background-color: #e0e0e0;
+  color: #616161;
+}
+
+.lottery-fab-group .register-button:not(:disabled) {
+  background-color: #757575;
+  color: #fff;
+}
+
+.lottery-fab-group .add-lottery-button {
+  background-color: #2196f3;
+}
